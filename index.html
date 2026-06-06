@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RScript Decoder</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+
+    background:
+    radial-gradient(circle at top left,#4338ca 0%,transparent 30%),
+    radial-gradient(circle at bottom right,#7c3aed 0%,transparent 35%),
+    linear-gradient(135deg,#0f172a,#020617);
+
+    color:white;
+}
+
+.container{
+    width:100%;
+    max-width:850px;
+
+    background:rgba(15,23,42,0.75);
+    backdrop-filter:blur(18px);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    padding:30px;
+    border-radius:24px;
+
+    box-shadow:
+    0 20px 50px rgba(0,0,0,0.5),
+    0 0 30px rgba(99,102,241,0.2);
+
+    transition:0.4s;
+}
+
+.container:hover{
+    transform:translateY(-3px);
+}
+
+h1{
+    text-align:center;
+    font-size:2.3rem;
+    margin-bottom:10px;
+
+    background:linear-gradient(90deg,#818cf8,#c084fc);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+    text-align:center;
+    color:#cbd5e1;
+    margin-bottom:25px;
+    font-size:1rem;
+}
+
+textarea{
+    width:100%;
+    min-height:180px;
+
+    background:rgba(255,255,255,0.05);
+    color:white;
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    border-radius:18px;
+
+    padding:18px;
+
+    resize:vertical;
+
+    outline:none;
+
+    font-size:18px;
+
+    transition:0.3s;
+
+    margin-bottom:20px;
+}
+
+textarea:focus{
+    border-color:#818cf8;
+
+    box-shadow:
+    0 0 0 4px rgba(129,140,248,0.15);
+}
+
+textarea::placeholder{
+    color:#94a3b8;
+}
+
+.buttons{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+button{
+    flex:1;
+    min-width:170px;
+
+    padding:14px;
+
+    border:none;
+    border-radius:14px;
+
+    font-size:15px;
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:
+    transform 0.25s,
+    box-shadow 0.25s,
+    opacity 0.25s;
+}
+
+button:hover{
+    transform:translateY(-4px) scale(1.03);
+}
+
+button:active{
+    transform:scale(0.96);
+}
+
+.encode{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    color:white;
+
+    box-shadow:0 10px 25px rgba(34,197,94,0.35);
+}
+
+.encode:hover{
+    box-shadow:0 15px 35px rgba(34,197,94,0.5);
+}
+
+.decode{
+    background:linear-gradient(135deg,#3b82f6,#2563eb);
+    color:white;
+
+    box-shadow:0 10px 25px rgba(59,130,246,0.35);
+}
+
+.decode:hover{
+    box-shadow:0 15px 35px rgba(59,130,246,0.5);
+}
+
+.copy{
+    background:linear-gradient(135deg,#f59e0b,#ea580c);
+    color:white;
+
+    box-shadow:0 10px 25px rgba(245,158,11,0.35);
+}
+
+.copy:hover{
+    box-shadow:0 15px 35px rgba(245,158,11,0.5);
+}
+
+.output{
+    min-height:120px;
+
+    background:rgba(255,255,255,0.04);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    border-radius:18px;
+
+    padding:18px;
+
+    font-size:20px;
+    line-height:1.7;
+
+    word-wrap:break-word;
+
+    color:#f8fafc;
+}
+
+@media(max-width:600px){
+
+    .container{
+        padding:22px;
+    }
+
+    h1{
+        font-size:1.9rem;
+    }
+
+    button{
+        min-width:100%;
+    }
+
+    textarea{
+        min-height:150px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>RScript Decoder</h1>
+    <p class="subtitle">English ↔ RScript Translator</p>
+
+    <textarea id="input" placeholder="Enter text here..."></textarea>
+
+    <div class="buttons">
+        <button class="encode" onclick="encodeText()">English → RScript</button>
+        <button class="decode" onclick="decodeText()">RScript → English</button>
+        <button class="copy" onclick="copyOutput()">Copy Output</button>
+    </div>
+
+    <div class="output" id="output"></div>
+</div>
+
+<script>
+
+const encodeMap = {
+a:'Δ',
+b:'Ω',
+c:'Ж',
+d:'Ծ',
+e:'א',
+f:'ח',
+g:'ط',
+h:'ك',
+i:'Φ',
+j:'Ψ',
+k:'ழ',
+l:'ள',
+m:'ற',
+n:'Λ',
+o:'Ф',
+p:'Σ',
+q:'ξ',
+r:'Π',
+s:'Γ',
+t:'Θ',
+u:'β',
+v:'χ',
+w:'ζ',
+x:'η',
+y:'μ',
+z:'ν',
+
+'0':'◈',
+'1':'◇',
+'2':'○',
+'3':'●',
+'4':'□',
+'5':'■',
+'6':'△',
+'7':'▲',
+'8':'▽',
+'9':'▼'
+};
+
+const decodeMap = {};
+
+for(let key in encodeMap){
+    decodeMap[encodeMap[key]] = key;
+}
+
+function encodeText(){
+
+    let text = document.getElementById("input").value.toLowerCase();
+    let result = "";
+
+    for(let char of text){
+        result += encodeMap[char] || char;
+    }
+
+    document.getElementById("output").textContent = result;
+}
+
+function decodeText(){
+
+    let text = document.getElementById("input").value;
+    let result = "";
+
+    for(let char of text){
+        result += decodeMap[char] || char;
+    }
+
+    document.getElementById("output").textContent = result;
+}
+
+function copyOutput(){
+
+    let text = document.getElementById("output").textContent;
+
+    navigator.clipboard.writeText(text);
+
+    alert("Copied!");
+}
+
+</script>
+
+</body>
+</html>
